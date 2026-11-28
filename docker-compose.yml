@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  career-guidance:
+    build: .
+    container_name: ai-career-guidance-app
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+    volumes:
+      - data-volume:/app/data
+    restart: unless-stopped
+
+volumes:
+  data-volume:

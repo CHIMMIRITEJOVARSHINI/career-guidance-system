@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Career Guidance System | Intelligent Student Advisory</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js for data visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- ==================== Header / Navbar ==================== -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="#" class="nav-brand" data-view="dashboard">
+        <div class="brand-icon">🚀</div>
+        <div>
+          <span>AI Career Guidance</span>
+          <span style="display: block; font-size: 0.65rem; color: var(--secondary-light); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em;">
+            Student Trajectory Advisor
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop & Mobile Menu -->
+      <nav class="nav-menu" id="nav-menu">
+        <a href="#" class="nav-link active" data-view="dashboard">Dashboard</a>
+        <a href="#" class="nav-link" data-view="assessment">Career Assessment</a>
+        <a href="#" class="nav-link" data-view="roadmaps">Roadmaps & Catalog</a>
+        <a href="#" class="nav-link" id="nav-admin-link" data-view="admin" style="display: none;">Admin Analytics</a>
+      </nav>
+
+      <!-- Nav Actions (Auth States) -->
+      <div class="nav-actions">
+        <!-- Guest View Actions -->
+        <div id="guest-nav-actions" style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary btn-sm" data-modal-open="login-modal">Sign In</button>
+          <button class="btn btn-primary btn-sm" data-modal-open="register-modal">Register</button>
+        </div>
+
+        <!-- Authenticated User Actions -->
+        <div id="user-nav-actions" style="display: none; align-items: center; gap: 10px;">
+          <div class="user-badge" style="cursor: pointer;" data-modal-open="profile-modal" title="Edit Profile">
+            <div class="user-avatar" id="user-avatar-initial">👤</div>
+            <span id="user-display-name" style="font-size: 0.88rem; font-weight: 600;">Student</span>
+            <span class="role-chip student" id="user-role-chip">STUDENT</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="nav-logout-btn" title="Sign Out">Sign Out</button>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== Main Views Container ==================== -->
+  <main class="container">
+
+    <!-- ===================================================================
+         VIEW 1: Student Dashboard
+         =================================================================== -->
+    <section class="view-section active" id="dashboard-view">
+      <!-- Welcome Hero Banner -->
+      <div class="hero-banner" id="dashboard-welcome-banner">
+        <!-- Rendered dynamically by Dashboard.js -->
+      </div>
+
+      <!-- Quick KPI Stats -->
+      <div class="stats-grid" id="dashboard-stats-grid">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Interactive Skill Radar & Insights -->
+      <div class="card card-glass" id="dashboard-radar-section" style="margin-bottom: 32px;">
+        <div class="section-header" style="margin-bottom: 16px;">
+          <h2>Student Technical Proficiency Radar</h2>
+          <p>Multi-dimensional analysis of your engineering baseline compared against industry role benchmarks.</p>
+        </div>
+        <div style="height: 340px; position: relative;">
+          <canvas id="dashboard-radar-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Recommended Careers Quick Grid -->
+      <div id="dashboard-recs-container" style="margin-bottom: 40px;">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2>Top Recommended Careers</h2>
+            <p>Your highest-matching career trajectories computed by the hybrid AI engine.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" data-view="roadmaps">Browse All 10 Tracks</button>
+        </div>
+        <div class="recs-grid" id="dashboard-top-recs">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Previous Assessments History Table -->
+      <div id="dashboard-history-container">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2>Assessment History</h2>
+            <p>Track your previous evaluations and career score progression.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="dashboard-retake-btn">Take New Assessment</button>
+        </div>
+        <div class="table-container">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Session ID</th>
+                <th>Completed Date</th>
+                <th>Top Recommended Track</th>
+                <th>Confidence Match</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-history-tbody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================================================================
+         VIEW 2: Career Assessment Questionnaire (Multi-Step Wizard)
+         =================================================================== -->
+    <section class="view-section" id="assessment-view">
+      <div class="assessment-container">
+        <div class="section-header" style="text-align: center; margin-bottom: 32px;">
+          <h2>Intelligent Career Assessment</h2>
+          <p>Answer the 4-phase evaluation to receive tailored recommendations and 3-tier learning roadmaps.</p>
+        </div>
+
+        <!-- Progress Stepper -->
+        <div class="progress-stepper">
+          <div class="progress-line">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="step-node active" data-step="1">
+            <div class="step-circle">1</div>
+            <div class="step-label">Personal</div>
+          </div>
+          <div class="step-node" data-step="2">
+            <div class="step-circle">2</div>
+            <div class="step-label">Tech Skills</div>
+          </div>
+          <div class="step-node" data-step="3">
+            <div class="step-circle">3</div>
+            <div class="step-label">Interests</div>
+          </div>
+          <div class="step-node" data-step="4">
+            <div class="step-circle">4</div>
+            <div class="step-label">Personality</div>
+          </div>
+          <div class="step-node" data-step="5">
+            <div class="step-circle">5</div>
+            <div class="step-label">Review</div>
+          </div>
+        </div>
+
+        <!-- Step 1: Personal Details & Educational Background -->
+        <div class="card card-glass wizard-step active" data-step="1">
+          <h3 style="margin-bottom: 6px; font-size: 1.3rem; color: #fff;">Phase 1: Student Background & Preferences</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">
+            Provide your academic profile and personal preferences to contextualize the recommendations.
+          </p>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" class="form-input" id="asst-name" placeholder="Alex Johnson" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Age *</label>
+              <input type="number" class="form-input" id="asst-age" value="21" min="15" max="80" required>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+            <div class="form-group">
+              <label class="form-label">Education Level *</label>
+              <select class="form-select" id="asst-education">
+                <option value="Bachelor of Technology">Bachelor of Technology (B.Tech / B.E)</option>
+                <option value="Bachelor of Science">Bachelor of Science (B.Sc Computer Science / IT)</option>
+                <option value="Bachelor of Computer Applications">Bachelor of Computer Applications (BCA)</option>
+                <option value="Master of Technology">Master of Technology / MS</option>
+                <option value="Master of Computer Applications">Master of Computer Applications (MCA)</option>
+                <option value="High School">High School (Grade 11/12)</option>
+                <option value="Self-Taught / Bootcamp">Self-Taught / Coding Bootcamp</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Current Year of Study *</label>
+              <select class="form-select" id="asst-year">
+                <option value="1st Year">1st Year (Freshman)</option>
+                <option value="2nd Year">2nd Year (Sophomore)</option>
+                <option value="3rd Year" selected>3rd Year (Junior)</option>
+                <option value="Final Year">Final Year (Senior)</option>
+                <option value="Recent Graduate">Recent Graduate / Post-Grad</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Key Strengths</label>
+            <input type="text" class="form-input" id="asst-strengths" placeholder="e.g. Fast learner, Problem solving, Mathematics, Detail oriented">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Areas You Wish to Strengthen (Weaknesses)</label>
+            <input type="text" class="form-input" id="asst-weaknesses" placeholder="e.g. Public speaking, Low-level pointers, Cloud deployments">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Career Preferences & Work Style</label>
+            <input type="text" class="form-input" id="asst-preferences" placeholder="e.g. Full-time remote, High-growth AI startup, Product engineering, Research">
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+            <button type="button" class="btn btn-primary" data-step-next>Next: Technical Skills &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Technical Skills Proficiency -->
+        <div class="card card-glass wizard-step" data-step="2">
+          <h3 style="margin-bottom: 6px; font-size: 1.3rem; color: #fff;">Phase 2: Technical Skills Proficiency</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">
+            Rate your hands-on coding and tool fluency from 1 (Novice) to 5 (Expert).
+          </p>
+
+          <!-- Python -->
+          <div class="form-group">
+            <label class="form-label">Python (Syntax, OOP, Pandas, NumPy, APIs)</label>
+            <div class="rating-scale-group" data-cat="technical_skills" data-dim="python">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Novice</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Basic</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Intermediate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">Advanced</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Expert</span></div>
+            </div>
+          </div>
+
+          <!-- Java -->
+          <div class="form-group">
+            <label class="form-label">Java (Object-Oriented Design, Collections, Spring)</label>
+            <div class="rating-scale-group" data-cat="technical_skills" data-dim="java">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Novice</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Basic</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Intermediate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">Advanced</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Expert</span></div>
+            </div>
+          </div>
+
+          <!-- C Programming -->
+          <div class="form-group">
+            <label class="form-label">C / C++ (Pointers, Memory, Data Structures)</label>
+            <div class="rating-scale-group" data-cat="technical_skills" data-dim="c_programming">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Novice</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Basic</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Intermediate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">Advanced</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Expert</span></div>
+            </div>
+          </div>
+
+          <!-- SQL -->
+          <div class="form-group">
+            <label class="form-label">SQL (Joins, Window Functions, Schema Design)</label>
+            <div class="rating-scale-group" data-cat="technical_skills" data-dim="sql">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Novice</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Basic</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Intermediate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">Advanced</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Expert</span></div>
+            </div>
+          </div>
+
+          <!-- HTML and CSS -->
+          <div class="form-group">
+            <label class="form-label">HTML & CSS (Flexbox, Grid, Responsive UI, Tailwind)</label>
+            <div class="rating-scale-group" data-cat="technical_skills" data-dim="html_css">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Novice</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Basic</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Intermediate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">Advanced</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Expert</span></div>
+            </div>
+          </div>
+
+          <!-- JavaScript -->
+          <div class="form-group">
+            <label class="form-label">JavaScript (DOM, ES6+, Async/Await, Frameworks)</label>
+            <div class="rating-scale-group" data-cat="technical_skills" data-dim="javascript">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Novice</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Basic</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Intermediate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">Advanced</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Expert</span></div>
+            </div>
+          </div>
+
+          <!-- Data Analysis -->
+          <div class="form-group">
+            <label class="form-label">Data Analysis (Pandas, Plotly, Statistics, EDA)</label>
+            <div class="rating-scale-group" data-cat="technical_skills" data-dim="data_analysis">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Novice</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Basic</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Intermediate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">Advanced</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Expert</span></div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; margin-top: 24px;">
+            <button type="button" class="btn btn-secondary" data-step-prev>&larr; Back</button>
+            <button type="button" class="btn btn-primary" data-step-next>Next: Domain Interests &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Domain & Technology Interests -->
+        <div class="card card-glass wizard-step" data-step="3">
+          <h3 style="margin-bottom: 6px; font-size: 1.3rem; color: #fff;">Phase 3: Domain & Industry Interests</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">
+            Rate your excitement and passion across technology fields from 1 (No interest) to 5 (Passionate).
+          </p>
+
+          <!-- AI -->
+          <div class="form-group">
+            <label class="form-label">Artificial Intelligence & Deep Learning</label>
+            <div class="rating-scale-group" data-cat="interests" data-dim="artificial_intelligence">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">None</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Slight</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Moderate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">High</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Passionate</span></div>
+            </div>
+          </div>
+
+          <!-- Web Dev -->
+          <div class="form-group">
+            <label class="form-label">Web Development & Full-Stack Applications</label>
+            <div class="rating-scale-group" data-cat="interests" data-dim="web_development">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">None</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Slight</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Moderate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">High</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Passionate</span></div>
+            </div>
+          </div>
+
+          <!-- Cybersecurity -->
+          <div class="form-group">
+            <label class="form-label">Cybersecurity & Ethical Hacking</label>
+            <div class="rating-scale-group" data-cat="interests" data-dim="cybersecurity">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">None</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Slight</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Moderate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">High</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Passionate</span></div>
+            </div>
+          </div>
+
+          <!-- Data Science -->
+          <div class="form-group">
+            <label class="form-label">Data Science & Statistical Modeling</label>
+            <div class="rating-scale-group" data-cat="interests" data-dim="data_science">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">None</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Slight</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Moderate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">High</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Passionate</span></div>
+            </div>
+          </div>
+
+          <!-- Software Dev -->
+          <div class="form-group">
+            <label class="form-label">Software Engineering & Backend Architecture</label>
+            <div class="rating-scale-group" data-cat="interests" data-dim="software_development">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">None</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Slight</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Moderate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">High</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Passionate</span></div>
+            </div>
+          </div>
+
+          <!-- Cloud Computing -->
+          <div class="form-group">
+            <label class="form-label">Cloud Computing (AWS / Azure / GCP)</label>
+            <div class="rating-scale-group" data-cat="interests" data-dim="cloud_computing">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">None</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Slight</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Moderate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">High</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Passionate</span></div>
+            </div>
+          </div>
+
+          <!-- Networking -->
+          <div class="form-group">
+            <label class="form-label">Computer Networking & Distributed Protocols</label>
+            <div class="rating-scale-group" data-cat="interests" data-dim="networking">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">None</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Slight</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Moderate</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">High</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Passionate</span></div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; margin-top: 24px;">
+            <button type="button" class="btn btn-secondary" data-step-prev>&larr; Back</button>
+            <button type="button" class="btn btn-primary" data-step-next>Next: Personality & Style &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Personality & Working Preferences -->
+        <div class="card card-glass wizard-step" data-step="4">
+          <h3 style="margin-bottom: 6px; font-size: 1.3rem; color: #fff;">Phase 4: Personality & Working Preferences</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">
+            Rate your soft skills, problem-solving habits, and team collaboration strengths.
+          </p>
+
+          <!-- Problem Solving -->
+          <div class="form-group">
+            <label class="form-label">Problem-Solving Ability (Debugging, Algorithmic thinking)</label>
+            <div class="rating-scale-group" data-cat="personality" data-dim="problem_solving">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Basic</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Fair</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Competent</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">Strong</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Exceptional</span></div>
+            </div>
+          </div>
+
+          <!-- Creativity -->
+          <div class="form-group">
+            <label class="form-label">Creativity & Visual Design Sense</label>
+            <div class="rating-scale-group" data-cat="personality" data-dim="creativity">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Low</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Moderate</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Good</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">High</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Very Creative</span></div>
+            </div>
+          </div>
+
+          <!-- Logical Thinking -->
+          <div class="form-group">
+            <label class="form-label">Logical & Analytical Thinking</label>
+            <div class="rating-scale-group" data-cat="personality" data-dim="logical_thinking">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Low</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Moderate</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Good</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">High</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Razor Sharp</span></div>
+            </div>
+          </div>
+
+          <!-- Communication -->
+          <div class="form-group">
+            <label class="form-label">Communication & Articulation</label>
+            <div class="rating-scale-group" data-cat="personality" data-dim="communication">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Shy</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Developing</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Clear</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">Articulate</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Inspiring</span></div>
+            </div>
+          </div>
+
+          <!-- Teamwork -->
+          <div class="form-group">
+            <label class="form-label">Teamwork & Collaborative Spirit</label>
+            <div class="rating-scale-group" data-cat="personality" data-dim="teamwork">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Solo</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Occasional</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Cooperative</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">Collaborator</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Community Builder</span></div>
+            </div>
+          </div>
+
+          <!-- Leadership -->
+          <div class="form-group">
+            <label class="form-label">Leadership & Initiative Drive</label>
+            <div class="rating-scale-group" data-cat="personality" data-dim="leadership">
+              <div class="rating-item" data-val="1"><span class="rating-num">1</span><span class="rating-desc">Follower</span></div>
+              <div class="rating-item" data-val="2"><span class="rating-num">2</span><span class="rating-desc">Contributor</span></div>
+              <div class="rating-item" data-val="3"><span class="rating-num">3</span><span class="rating-desc">Lead</span></div>
+              <div class="rating-item" data-val="4"><span class="rating-num">4</span><span class="rating-desc">Mentor</span></div>
+              <div class="rating-item" data-val="5"><span class="rating-num">5</span><span class="rating-desc">Visionary</span></div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; margin-top: 24px;">
+            <button type="button" class="btn btn-secondary" data-step-prev>&larr; Back</button>
+            <button type="button" class="btn btn-primary" data-step-next>Review & Finalize &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 5: Review & Submit -->
+        <div class="card card-glass wizard-step" data-step="5">
+          <h3 style="margin-bottom: 6px; font-size: 1.3rem; color: #fff;">Phase 5: Assessment Review & Submission</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">
+            Verify your responses before running the hybrid recommendation engine.
+          </p>
+
+          <div id="review-summary-content" style="margin-bottom: 28px;">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <button type="button" class="btn btn-secondary" data-step-prev>&larr; Make Changes</button>
+            <button type="button" class="btn btn-primary btn-lg" id="submit-assessment-btn">
+              Generate Career Guidance Recommendations 🚀
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ===================================================================
+         VIEW 3: Recommendation Results & Ranked Leaderboard
+         =================================================================== -->
+    <section class="view-section" id="results-view">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+        <div class="section-header" style="margin-bottom: 0;">
+          <h2>Your Personalized Career Guidance Report</h2>
+          <p>Based on your technical proficiency, passion markers, and behavioral traits.</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary btn-sm" id="print-report-btn">🖨️ Print / Save PDF</button>
+          <button class="btn btn-primary btn-sm" data-view="dashboard">Go to Student Dashboard</button>
+        </div>
+      </div>
+
+      <!-- Top Recommendation Hero Card -->
+      <div class="card card-glass" id="top-recommendation-hero" style="border: 2px solid var(--border-glow); margin-bottom: 36px; padding: 32px;">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Ranked Leaderboard Header -->
+      <div class="section-header">
+        <h3>Complete Ranked Career Trajectories (Top 10)</h3>
+        <p>Explore all alternative tech tracks ranked from highest to lowest match percentage.</p>
+      </div>
+
+      <div class="recs-grid" id="ranked-careers-grid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+
+    <!-- ===================================================================
+         VIEW 4: Career Catalog & 3-Tier Roadmaps
+         =================================================================== -->
+    <section class="view-section" id="roadmaps-view">
+      <div class="section-header">
+        <h2>Tech Career Roadmaps & Knowledge Base</h2>
+        <p>Comprehensive 3-tier roadmaps (Beginner, Intermediate, Advanced) across all 10 major technical domains.</p>
+      </div>
+
+      <div class="recs-grid" id="careers-catalog-grid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+
+    <!-- ===================================================================
+         VIEW 5: Admin Analytics & Platform Monitoring
+         =================================================================== -->
+    <section class="view-section" id="admin-view">
+      <div class="section-header" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h2>Platform Administration & Analytics</h2>
+          <p>Real-time metrics, student assessment analytics, and trajectory distribution.</p>
+        </div>
+        <span class="role-chip admin" style="font-size: 0.8rem; padding: 6px 14px;">ADMINISTRATOR CONSOLE</span>
+      </div>
+
+      <!-- Admin KPI Stats -->
+      <div class="stats-grid" style="margin-bottom: 28px;">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div>
+            <div class="stat-val" id="admin-kpi-students">0</div>
+            <div class="stat-label">Total Registered Students</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div>
+            <div class="stat-val" id="admin-kpi-assessments">0</div>
+            <div class="stat-label">Assessments Completed</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔥</div>
+          <div>
+            <div class="stat-val" id="admin-kpi-popular" style="font-size: 1.15rem;">N/A</div>
+            <div class="stat-label">Most Popular Career Match</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🛡️</div>
+          <div>
+            <div class="stat-val" id="admin-kpi-status" style="font-size: 1.1rem; color: var(--success);">Online</div>
+            <div class="stat-label">AI Engine & DB Health</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics Charts Row -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; margin-bottom: 32px;">
+        <div class="card card-glass">
+          <h3 style="font-size: 1.15rem; margin-bottom: 6px; color: #fff;">Popular Career Match Distribution</h3>
+          <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 16px;">Breakdown of #1 top recommendations across student population.</p>
+          <div style="height: 280px; position: relative;">
+            <canvas id="admin-career-pie-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="card card-glass">
+          <h3 style="font-size: 1.15rem; margin-bottom: 6px; color: #fff;">Average Student Technical Skill Level</h3>
+          <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 16px;">Normalized 1-5 proficiency averages aggregated from assessments.</p>
+          <div style="height: 280px; position: relative;">
+            <canvas id="admin-skills-bar-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Activity Stream & Directory -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; margin-bottom: 32px;">
+        <!-- Real-time activity feed -->
+        <div class="card card-glass">
+          <h3 style="font-size: 1.15rem; margin-bottom: 16px; color: #fff;">Recent Student Activity Feed</h3>
+          <div id="admin-activity-stream">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Registered Students Directory -->
+        <div class="card card-glass" style="grid-column: 1 / -1;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 style="font-size: 1.15rem; color: #fff;">Registered Students Directory</h3>
+              <p style="color: var(--text-muted); font-size: 0.82rem;">Overview of student profiles, education levels, and latest career alignments.</p>
+            </div>
+            <input type="text" class="form-input" id="admin-student-search" placeholder="Search student name, email, education..." style="max-width: 320px;">
+          </div>
+          <div class="table-container">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Student Info</th>
+                  <th>Academic Program</th>
+                  <th>Assessments</th>
+                  <th>Latest Top Career</th>
+                  <th>Last Active</th>
+                </tr>
+              </thead>
+              <tbody id="admin-students-tbody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ==================== Modals ==================== -->
+
+  <!-- Login Modal -->
+  <div class="modal-backdrop" id="login-modal">
+    <div class="modal-window">
+      <button class="modal-close" data-modal-close>&times;</button>
+      <h2 style="margin-bottom: 6px; color: #fff;">Sign In to Your Account</h2>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px;">
+        Access your career trajectory, roadmaps, and previous assessments.
+      </p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="login-email" placeholder="name@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="login-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Sign In</button>
+      </form>
+
+      <!-- Quick Demo Access helper -->
+      <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-color); text-align: center;">
+        <span style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 10px;">
+          One-Click Demo Credentials
+        </span>
+        <div style="display: flex; gap: 8px; justify-content: center;">
+          <button type="button" class="btn btn-secondary btn-sm" id="demo-student-btn">
+            🎓 Demo Student
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="demo-admin-btn">
+            ⚙️ System Admin
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px; text-align: center; font-size: 0.88rem; color: var(--text-secondary);">
+        Don't have an account yet? 
+        <a href="#" style="color: var(--primary-light); text-decoration: none;" data-modal-open="register-modal">Register here</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Registration Modal -->
+  <div class="modal-backdrop" id="register-modal">
+    <div class="modal-window">
+      <button class="modal-close" data-modal-close>&times;</button>
+      <h2 style="margin-bottom: 6px; color: #fff;">Create Student Account</h2>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px;">
+        Join the AI Career Guidance platform to analyze your skills and unlock tailored roadmaps.
+      </p>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" class="form-input" id="reg-name" placeholder="Alex Johnson" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" class="form-input" id="reg-email" placeholder="alex@university.edu" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password * (Min. 6 chars)</label>
+          <input type="password" class="form-input" id="reg-password" placeholder="••••••••" minlength="6" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Education</label>
+            <select class="form-select" id="reg-education">
+              <option value="Bachelor of Technology">B.Tech / B.E</option>
+              <option value="B.Sc Computer Science">B.Sc CS / IT</option>
+              <option value="BCA">BCA</option>
+              <option value="M.Tech / MS">M.Tech / MS</option>
+              <option value="High School">High School</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Year</label>
+            <select class="form-select" id="reg-year">
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year" selected>3rd Year</option>
+              <option value="Final Year">Final Year</option>
+              <option value="Graduated">Graduated</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">University / Institution</label>
+            <input type="text" class="form-input" id="reg-institution" placeholder="National Institute of Tech">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input type="number" class="form-input" id="reg-age" value="21" min="15" max="80">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 12px;">Register & Begin</button>
+      </form>
+
+      <div style="margin-top: 18px; text-align: center; font-size: 0.88rem; color: var(--text-secondary);">
+        Already have an account? 
+        <a href="#" style="color: var(--primary-light); text-decoration: none;" data-modal-open="login-modal">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Profile Modal -->
+  <div class="modal-backdrop" id="profile-modal">
+    <div class="modal-window">
+      <button class="modal-close" data-modal-close>&times;</button>
+      <h2 style="margin-bottom: 6px; color: #fff;">Student Profile Settings</h2>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px;">
+        Update your personal details, strengths, and career preferences.
+      </p>
+
+      <form id="profile-form">
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" id="profile-name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input type="number" class="form-input" id="profile-age" min="15" max="80">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email (Account ID)</label>
+          <input type="email" class="form-input" id="profile-email" disabled style="opacity: 0.6; cursor: not-allowed;">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Education Degree</label>
+            <input type="text" class="form-input" id="profile-education">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Year</label>
+            <input type="text" class="form-input" id="profile-year">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Institution</label>
+            <input type="text" class="form-input" id="profile-institution">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Field of Study</label>
+            <input type="text" class="form-input" id="profile-field">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Strengths</label>
+          <input type="text" class="form-input" id="profile-strengths">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Weaknesses / Areas for Growth</label>
+          <input type="text" class="form-input" id="profile-weaknesses">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Career Preferences</label>
+          <input type="text" class="form-input" id="profile-preferences">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Short Bio</label>
+          <textarea class="form-textarea" id="profile-bio" rows="2"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Save Profile Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detailed Career Roadmap Modal -->
+  <div class="modal-backdrop" id="roadmap-modal">
+    <div class="modal-window" style="max-width: 780px;">
+      <button class="modal-close" data-modal-close>&times;</button>
+      
+      <div style="font-size: 0.8rem; color: var(--secondary-light); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;" id="roadmap-modal-category">
+        ENGINEERING TRACK
+      </div>
+      <h2 style="font-size: 1.8rem; color: #fff; margin-bottom: 8px;" id="roadmap-modal-title">Career Track</h2>
+      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 20px;" id="roadmap-modal-desc">
+        Career track overview.
+      </p>
+
+      <!-- Languages & Tools Badges -->
+      <div style="margin-bottom: 24px;">
+        <div style="margin-bottom: 8px;">
+          <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted);">PROGRAMMING LANGUAGES:</span>
+          <div class="skills-chip-list" id="roadmap-modal-languages" style="margin-top: 4px;"></div>
+        </div>
+        <div>
+          <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted);">RECOMMENDED TOOLS & FRAMEWORKS:</span>
+          <div class="skills-chip-list" id="roadmap-modal-tools" style="margin-top: 4px;"></div>
+        </div>
+      </div>
+
+      <!-- 3-Tier Roadmap Tabs -->
+      <div class="tier-tabs">
+        <button class="tier-tab-btn active" data-tier="beginner">🌱 Beginner Level</button>
+        <button class="tier-tab-btn" data-tier="intermediate">🚀 Intermediate Level</button>
+        <button class="tier-tab-btn" data-tier="advanced">🏆 Advanced Level</button>
+      </div>
+
+      <!-- Tier Timeline Content -->
+      <div id="roadmap-tier-content" style="margin-bottom: 28px;">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Real-World Practical Projects -->
+      <div style="margin-bottom: 24px;">
+        <h3 style="font-size: 1.15rem; color: #fff; margin-bottom: 12px;">Suggested Practical Projects</h3>
+        <div id="roadmap-modal-projects"></div>
+      </div>
+
+      <!-- Learning Resources -->
+      <div>
+        <h3 style="font-size: 1.15rem; color: #fff; margin-bottom: 12px;">Curated Learning Resources</h3>
+        <div id="roadmap-modal-resources" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- ==================== Footer ==================== -->
+  <footer class="footer">
+    <div class="container">
+      <p>AI Career Guidance System &bull; Intelligent Student Advisory Platform &bull; Powered by FastAPI & Rule-Vector Scoring Engine</p>
+    </div>
+  </footer>
+
+  <!-- Application Scripts -->
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/auth.js"></script>
+  <script src="/static/js/assessment.js"></script>
+  <script src="/static/js/dashboard.js"></script>
+  <script src="/static/js/roadmap.js"></script>
+  <script src="/static/js/admin.js"></script>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

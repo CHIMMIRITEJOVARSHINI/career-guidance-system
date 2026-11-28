@@ -1,0 +1,24 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Databases & local stores
+*.db
+*.sqlite3
+career_guidance.db
+
+# Executables & binaries
+cloudflared.exe
+*.exe
+
+# Environments & IDEs
+.env
+.venv
+env/
+venv/
+.idea/
+.vscode/
+
+# Logs
+*.log
